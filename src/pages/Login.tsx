@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Mail, Lock, LogIn, AlertCircle, Eye, EyeOff, Heart } from 'lucide-react';
+import { Mail, Lock, LogIn, AlertCircle, Eye, EyeOff, Heart, MapPin, MessageCircle, Music2 } from 'lucide-react';
 import clinicBackground from '@/assets/images/clinic-background.jpg';
 import logo from '@/assets/images/logoJet.png';
 
@@ -190,10 +190,46 @@ export const Login = () => {
                 </div>
 
                 {/* Información de contacto */}
-                <div className="text-center mt-6 text-xs text-gray-400 space-x-3">
-                    {clinicConfig.address && <span>{clinicConfig.address}</span>}
-                    {clinicConfig.mobile && <span>• Tel: {clinicConfig.mobile}</span>}
-                    {clinicConfig.email && <span>• {clinicConfig.email}</span>}
+                <div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-3 mt-6 text-xs text-gray-400">
+
+                    <a
+                        href="https://www.google.com/maps/search/?api=1&query=La+Paz+Bolivia"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 hover:text-blue-400 transition-colors"
+                    >
+                        <MapPin size={14} />
+                        La Paz, Bolivia
+                    </a>
+
+                    <a
+                        href="https://wa.me/59169709806"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 hover:text-green-500 transition-colors"
+                    >
+                        <MessageCircle size={15} />
+                        69709806
+                    </a>
+
+                    <a
+                        href="mailto:jetstackdev@gmail.com"
+                        className="flex items-center gap-1.5 hover:text-red-400 transition-colors"
+                    >
+                        <Mail size={14} />
+                        JetStackDev@gmail.com
+                    </a>
+
+                    <a
+                        href="https://www.tiktok.com/@jetstackdev"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 hover:text-blue-400 transition-colors"
+                    >
+                        <Music2 size={14} />
+                        @jetstackdev
+                    </a>
+
                 </div>
             </div>
         </div>

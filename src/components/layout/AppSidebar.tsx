@@ -2,7 +2,8 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Calendar, FileText, Settings, LogOut, Activity,
   Menu, UserCircle, Shield, X,
-  CreditCard
+  CreditCard,
+  ChartNoAxesCombined
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMyClinic } from '@/hooks/useMyClinic';
@@ -19,7 +20,7 @@ const baseMenuItems = [
   { path: '/treatments', icon: FileText, label: 'Tratamientos', roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
   { path: '/appointments', icon: Calendar, label: 'Citas', roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
   { path: '/payments', icon: CreditCard, label: 'Pagos', roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
-  { path: '/reports', icon: CreditCard, label: 'Reportes', roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
+  { path: '/reports', icon: ChartNoAxesCombined, label: 'Reportes', roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
   { path: '/settings', icon: Settings, label: 'Configuración', roles: ['ADMIN'] },
 ];
 
