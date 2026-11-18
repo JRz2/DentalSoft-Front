@@ -7,7 +7,7 @@ const api = axios.create({
     },
 });
 
-//Intercertor para agregar el token a cada solicitud
+// Interceptor para agregar el token a cada solicitud
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('token');
     if (token) {
@@ -20,11 +20,18 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
+        const status = error.response?.status;
+        const code = error.response?.data?.code;
+        const url = error.config?.url || '';
+        const isLoginRequest = url.includes('/auth/login');
+        const isAccountDisabled = code === 'ACCOUNT_DISABLED';
+
+        if (status === 401 && !isLoginRequest && !isAccountDisabled) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
             window.location.href = '/login';
         }
+
         return Promise.reject(error);
     }
 );

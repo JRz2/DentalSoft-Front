@@ -37,7 +37,16 @@ export const Login = () => {
                 navigate('/dashboard');
             }
         } catch (err: any) {
-            setError(err.response?.data?.message || 'Error al iniciar sesión');
+            const code = err.response?.data?.code;
+            const status = err.response?.status;
+
+            if (code === 'ACCOUNT_DISABLED') {
+                setError('Tu cuenta está deshabilitada. Contactá al administrador.');
+            } else if (status === 401) {
+                setError('Email o contraseña incorrectos.');
+            } else {
+                setError(err.response?.data?.message || 'Error al iniciar sesión');
+            }
         } finally {
             setIsLoading(false);
         }
