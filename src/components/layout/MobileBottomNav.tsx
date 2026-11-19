@@ -1,7 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
 import {
-    LayoutDashboard, Users, Calendar, FileText, Home, CreditCard,
+    LayoutDashboard,
+    Users,
+    Calendar,
+    FileText,
+    Home,
+    CreditCard,
+    Building2,
+    UserRound,
 } from 'lucide-react';
+
 import { useAuth } from '../../contexts/AuthContext';
 import { cn } from '@/lib/utils';
 
@@ -12,13 +20,32 @@ interface NavItem {
     roles: string[];
 }
 
-// Orden: Pacientes · Citas · [Centro: Dashboard] · Tratamientos · Perfil
+// Navegación para usuarios normales
 const NAV_ITEMS: NavItem[] = [
-    { path: '/patients', icon: Users, label: 'Pacientes', roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
-    { path: '/appointments', icon: Calendar, label: 'Citas', roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
-    // El centro se renderiza aparte (elevado)
-    { path: '/treatments', icon: FileText, label: 'Tratamientos', roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
-    { path: '/payments', icon: CreditCard, label: 'Pagos', roles: ['SUPER_ADMIN', 'ADMIN', 'DOCTOR', 'RECEPTIONIST'] },
+    {
+        path: '/patients',
+        icon: Users,
+        label: 'Pacientes',
+        roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'],
+    },
+    {
+        path: '/appointments',
+        icon: Calendar,
+        label: 'Citas',
+        roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'],
+    },
+    {
+        path: '/treatments',
+        icon: FileText,
+        label: 'Tratamientos',
+        roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'],
+    },
+    {
+        path: '/payments',
+        icon: CreditCard,
+        label: 'Pagos',
+        roles: ['SUPER_ADMIN', 'ADMIN', 'DOCTOR', 'RECEPTIONIST'],
+    },
 ];
 
 const CENTER_ITEM = {
@@ -28,20 +55,38 @@ const CENTER_ITEM = {
     roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'],
 };
 
+// Navegación exclusiva para SUPER_ADMIN
+const SUPER_ADMIN_ITEMS: NavItem[] = [
+    {
+        path: '/clinics',
+        icon: Building2,
+        label: 'Clínicas',
+        roles: ['SUPER_ADMIN'],
+    },
+    {
+        path: '/users',
+        icon: Users,
+        label: 'Usuarios',
+        roles: ['SUPER_ADMIN'],
+    },
+    {
+        path: '/profile',
+        icon: UserRound,
+        label: 'Perfil',
+        roles: ['SUPER_ADMIN'],
+    },
+];
+
 export function MobileBottomNav() {
     const location = useLocation();
     const { user } = useAuth();
 
-    const visibleItems = NAV_ITEMS.filter((item) =>
-        item.roles.includes(user?.role || '')
-    );
-    const showCenter = CENTER_ITEM.roles.includes(user?.role || '');
+    const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
-    const leftItems = visibleItems.slice(0, 2);
-    const rightItems = visibleItems.slice(2);
-
+    // Renderizar cada elemento
     const renderItem = (item: NavItem) => {
         const Icon = item.icon;
+
         const isActive = location.pathname === item.path;
 
         return (
@@ -50,10 +95,12 @@ export function MobileBottomNav() {
                 to={item.path}
                 aria-label={item.label}
                 className={cn(
-                    'flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl',
+                    'flex flex-1 flex-col items-center justify-center gap-0.5 py-2 rounded-2xl',
                     'transition-all duration-200 active:scale-95',
                     'focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-1',
-                    isActive ? 'text-teal-600' : 'text-gray-400 hover:text-gray-600',
+                    isActive
+                        ? 'text-teal-600'
+                        : 'text-gray-400 hover:text-gray-600',
                 )}
             >
                 <Icon
@@ -63,6 +110,7 @@ export function MobileBottomNav() {
                     )}
                     strokeWidth={isActive ? 2.4 : 2}
                 />
+
                 <span
                     className={cn(
                         'text-[10px] leading-tight',
@@ -75,6 +123,38 @@ export function MobileBottomNav() {
         );
     };
 
+    // NAVEGACIÓN SUPER ADMIN
+    if (isSuperAdmin) {
+        return (
+            <nav
+                className={cn(
+                    'fixed bottom-0 left-0 right-0 z-40 lg:hidden',
+                    'px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]',
+                )}
+            >
+                <div
+                    className={cn(
+                        'flex h-[68px] items-center justify-around',
+                        'rounded-[26px] border border-gray-100 bg-white px-3',
+                        'shadow-[0_10px_30px_-5px_rgba(15,118,110,0.15),0_4px_12px_-2px_rgba(0,0,0,0.08)]',
+                    )}
+                >
+                    {SUPER_ADMIN_ITEMS.map(renderItem)}
+                </div>
+            </nav>
+        );
+    }
+
+    // NAVEGACIÓN PARA LOS DEMÁS ROLES
+    const visibleItems = NAV_ITEMS.filter((item) =>
+        item.roles.includes(user?.role || '')
+    );
+
+    const showCenter = CENTER_ITEM.roles.includes(user?.role || '');
+
+    const leftItems = visibleItems.slice(0, 2);
+    const rightItems = visibleItems.slice(2);
+
     const centerActive = location.pathname === CENTER_ITEM.path;
 
     return (
@@ -82,30 +162,33 @@ export function MobileBottomNav() {
             className={cn(
                 'fixed bottom-0 left-0 right-0 z-40 lg:hidden',
                 'px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]',
-                'pointer-events-none', // permite clicks solo en la barra y el botón
+                'pointer-events-none',
             )}
         >
             <div className="relative pointer-events-auto">
+
                 {/* Barra flotante */}
                 <div
                     className={cn(
-                        'bg-white rounded-[26px] h-[68px]',
+                        'h-[68px] rounded-[26px] bg-white',
                         'shadow-[0_10px_30px_-5px_rgba(15,118,110,0.15),0_4px_12px_-2px_rgba(0,0,0,0.08)]',
                         'border border-gray-100',
-                        'flex items-center justify-between',
-                        'px-2',
+                        'flex items-center justify-between px-2',
                     )}
                 >
-                    {/* Items izquierda */}
-                    <div className="flex-1 flex items-center">
+                    {/* Elementos izquierda */}
+                    <div className="flex flex-1 items-center">
                         {leftItems.map(renderItem)}
                     </div>
 
-                    {/* Espacio central reservado */}
-                    <div className="w-[72px] shrink-0" aria-hidden="true" />
+                    {/* Espacio central */}
+                    <div
+                        className="w-[72px] shrink-0"
+                        aria-hidden="true"
+                    />
 
-                    {/* Items derecha */}
-                    <div className="flex-1 flex items-center">
+                    {/* Elementos derecha */}
+                    <div className="flex flex-1 items-center">
                         {rightItems.map(renderItem)}
                     </div>
                 </div>
@@ -116,7 +199,7 @@ export function MobileBottomNav() {
                         to={CENTER_ITEM.path}
                         aria-label={CENTER_ITEM.label}
                         className={cn(
-                            'absolute left-1/2 -translate-x-1/2 -top-2',
+                            'absolute left-1/2 -top-2 -translate-x-1/2',
                             'h-14 w-14 rounded-full',
                             'flex items-center justify-center',
                             'transition-all duration-200 active:scale-95',
@@ -130,7 +213,11 @@ export function MobileBottomNav() {
                         <Home
                             className="h-7 w-7 text-white transition-transform"
                             strokeWidth={2.4}
-                            style={{ transform: centerActive ? 'scale(1.05)' : undefined }}
+                            style={{
+                                transform: centerActive
+                                    ? 'scale(1.05)'
+                                    : undefined,
+                            }}
                         />
                     </Link>
                 )}

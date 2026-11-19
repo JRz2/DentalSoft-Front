@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageHeaderContext } from '../../contexts/PageHeaderContext';
-import { Menu, User, LogOut, Settings, UserCircle, ChevronDown } from 'lucide-react';
+import { Menu, LogOut, Settings, UserCircle, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -18,18 +18,6 @@ interface HeaderProps {
   onMenuClick: () => void;
 }
 
-const getInitials = (name?: string) => {
-  if (!name || !name.trim()) return '?';
-  return name
-    .trim()
-    .split(' ')
-    .map((w) => w[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-};
-
 const roleLabels: Record<string, string> = {
   SUPER_ADMIN: 'Super Admin',
   ADMIN: 'Administrador',
@@ -37,47 +25,7 @@ const roleLabels: Record<string, string> = {
   RECEPTIONIST: 'Recepcionista',
 };
 
-/* ============================================================
-   AVATAR — reutilizable, con fallback a iniciales
-   ============================================================ */
-function UserAvatar({
-  photoUrl,
-  name,
-  size = 'md',
-}: {
-  photoUrl?: string | null;
-  name?: string;
-  size?: 'sm' | 'md' | 'lg';
-}) {
 
-  const sizeClass =
-    size === 'lg'
-      ? 'h-10 w-10 text-sm'
-      : size === 'md'
-        ? 'h-9 w-9 text-xs'
-        : 'h-8 w-8 text-[10px]';
-
-  return (
-    <div
-      className={cn(
-        sizeClass,
-        'rounded-full overflow-hidden shrink-0 ring-2 ring-white shadow-sm',
-        'bg-gradient-to-br from-teal-100 to-emerald-100',
-        'flex items-center justify-center',
-      )}
-    >
-      {photoUrl ? (
-        <PrivateImage imageKey={photoUrl} alt={name || 'Usuario'} className="h-full w-full object-cover" />
-      ) : name ? (
-        <span className={cn('font-bold text-teal-700', size === 'lg' ? 'text-sm' : 'text-xs')}>
-          {getInitials(name)}
-        </span>
-      ) : (
-        <User className="h-5 w-5 text-teal-600" />
-      )}
-    </div>
-  );
-}
 
 /* ============================================================
    HEADER
@@ -153,10 +101,10 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
                 </div>
 
                 {/* Avatar con foto real o fallback a iniciales */}
-                <UserAvatar
-                  photoUrl={user?.photoUrl}
-                  name={user?.name}
-                  size="md"
+                <PrivateImage
+                  imageKey={user?.photoUrl}
+                  alt={user?.name || 'Usuario'}
+                  className="h-10 w-10 rounded-full"
                 />
 
                 <ChevronDown className="h-3.5 w-3.5 text-gray-400 hidden sm:block" />
@@ -167,10 +115,10 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
               {/* Header del dropdown */}
               <DropdownMenuLabel className="font-normal">
                 <div className="flex items-center gap-3 py-1">
-                  <UserAvatar
-                    photoUrl={user?.photoUrl}
-                    name={user?.name}
-                    size="lg"
+                  <PrivateImage
+                    imageKey={user?.photoUrl}
+                    alt={user?.name || 'Usuario'}
+                    className="h-10 w-10 rounded-full"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-gray-900 truncate">

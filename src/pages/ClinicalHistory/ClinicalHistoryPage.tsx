@@ -258,7 +258,7 @@ export function ClinicalHistoryPage() {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => navigate('/patients')}
-                                    className="shrink-0"
+                                    className="hidden md:flex shrink-0"
                                 >
                                     Volver a Pacientes
                                 </Button>

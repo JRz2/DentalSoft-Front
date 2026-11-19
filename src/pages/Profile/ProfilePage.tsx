@@ -24,7 +24,7 @@ const roleLabels: Record<string, string> = {
 };
 
 export function ProfilePage() {
-    const { user } = useAuth();
+    const { user, refreshUser } = useAuth();
     const { data: profile, isLoading, refetch } = useUserProfile();
     const updateProfile = useUpdateProfile();
     const changePassword = useChangePassword();
@@ -92,8 +92,12 @@ export function ProfilePage() {
                 await api.patch(`/users/${profile?.id || user?.id}`, { photoUrl: data.key });
             }
 
+            await Promise.all([
+                refetch(),
+                refreshUser()
+            ]);
+
             toast.success('Foto de perfil actualizada exitosamente');
-            refetch();
         } catch (error) {
             const err = error as any;
             toast.error(err.response?.data?.message || 'Error al subir la foto');

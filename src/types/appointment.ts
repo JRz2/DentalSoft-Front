@@ -28,6 +28,7 @@ export interface Appointment {
         fullName: string;
         phoneNumber?: string;
         email?: string;
+        photoUrl?: string;
     };
     doctor?: {
         id: number;

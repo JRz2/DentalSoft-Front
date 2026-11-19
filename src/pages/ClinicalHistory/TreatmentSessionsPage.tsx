@@ -37,7 +37,7 @@ export function TreatmentSessionsPage() {
     const {
         treatment, sessions, appointments, paymentStatus, images, patient,
         isLoading, sessionsLoading, appointmentsLoading, paymentsLoading, imagesLoading,
-        
+
         showSessionForm, setShowSessionForm,
         showUploadModal, setShowUploadModal,
         showAppointmentForm, handleAppointmentFormClose, appointmentToEdit,
@@ -48,18 +48,18 @@ export function TreatmentSessionsPage() {
         selectedPayment, setSelectedPayment, showPaymentDetail, setShowPaymentDetail,
         showVoidDialog, setShowVoidDialog, isVoiding,
         selectedAppointment, setSelectedAppointment, showAppointmentDetail, setShowAppointmentDetail,
-        
+
         handleSessionAdded, handleCompleteSession, handleNoShowSession,
         handleOpenCreateAppointment, handleEditAppointment, handleAppointmentCreated,
         handleViewAppointment, handleCompleteAppointment, handleNoShowAppointment, handleCancelAppointment,
         handlePaymentRegistered, handleViewPayment, handleVoidPaymentClick, handleConfirmVoidPayment,
         confirmStart, confirmComplete,
-        
+
         startTreatment, completeTreatment, deleteMedia, nextSessionNumber,
         isPlanned, isInProgress, isCompleted, isCancelled, isFinished,
         sessionsDisabled, appointmentsDisabled, imagesDisabled, paymentsDisabled, imagesDisabledReason,
         finalAmountValue, amountPaidValue, remainingBalanceValue,
-        
+
         reloadSessions, reloadAppointments, reloadPayments
     } = useTreatmentSessions(treatmentId, patientId);
 
@@ -126,7 +126,7 @@ export function TreatmentSessionsPage() {
                                         <span className="truncate">{treatment.name}</span>
                                     </p>
                                 </div>
-                                <div className="flex justify-center md:justify-end shrink-0">
+                                <div className="hidden md:flex md:justify-end shrink-0">
                                     <Button
                                         variant="outline"
                                         onClick={() => navigate('/treatments')}

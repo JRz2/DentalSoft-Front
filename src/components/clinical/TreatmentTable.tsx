@@ -52,6 +52,18 @@ const typeLabels: Record<string, string> = {
     MAINTENANCE: 'Mantenimiento',
 };
 
+// ⭐ NUEVO: color de la franja lateral según estado
+const getCardBorderClass = (status: string) => {
+    switch (status) {
+        case 'PLANNED': return 'border-l-4 border-l-blue-500 bg-blue-50/10';
+        case 'IN_PROGRESS': return 'border-l-4 border-l-yellow-500 bg-yellow-50/10';
+        case 'ON_HOLD': return 'border-l-4 border-l-orange-500 bg-orange-50/10';
+        case 'COMPLETED': return 'border-l-4 border-l-green-500 bg-green-50/10';
+        case 'CANCELLED': return 'border-l-4 border-l-red-500 bg-red-50/20';
+        default: return 'border-l-4 border-l-gray-300';
+    }
+};
+
 const formatDate = (dateString: string) => {
     if (!dateString) return '-';
     try {
@@ -125,7 +137,10 @@ function TreatmentCard({
     return (
         <div
             onClick={() => onGoToDetail(treatment)}
-            className="bg-white rounded-xl border border-gray-100 p-4 transition-all hover:shadow-md active:scale-[0.99] cursor-pointer h-full flex flex-col"
+            className={cn(
+                "bg-white rounded-xl border border-gray-100 p-4 transition-all hover:shadow-md active:scale-[0.99] cursor-pointer h-full flex flex-col relative overflow-hidden",
+                getCardBorderClass(status)
+            )}
         >
             {/* Header: nombre completo + estado */}
             <div className="flex items-start justify-between gap-2">

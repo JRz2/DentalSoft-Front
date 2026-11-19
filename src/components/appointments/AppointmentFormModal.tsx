@@ -489,7 +489,23 @@ export function AppointmentFromPatient({
                                                 <Input type="hidden" {...register('appointmentDate')} />
                                             </div>
                                             <div className="md:hidden">
-                                                <Input type="date" {...register('appointmentDate')} onChange={(e) => { const val = e.target.value; if (val) setSelectedDate(new Date(val)); register('appointmentDate').onChange(e); }} className={cn("w-full", errors.appointmentDate && "border-red-500 focus-visible:ring-red-500")} />
+                                                <Input
+                                                    type="date"
+                                                    {...register('appointmentDate')}
+                                                    onChange={(e) => {
+                                                        const val = e.target.value;
+
+                                                        if (val) {
+                                                            setSelectedDate(parseLocalDate(val));
+                                                        }
+
+                                                        register('appointmentDate').onChange(e);
+                                                    }}
+                                                    className={cn(
+                                                        "w-full",
+                                                        errors.appointmentDate && "border-red-500 focus-visible:ring-red-500"
+                                                    )}
+                                                />
                                             </div>
                                         </div>
                                         {errors.appointmentDate && (
