@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { clinicalHistoryService } from '@/services/clinicalHistory.service';
+import { CreateTreatmentDto } from '@/types/clinicalHistory';
 import { toast } from 'sonner';
 
 export const clinicalHistoryKeys = {
@@ -32,14 +33,17 @@ export const useCreateTreatment = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: ({ clinicalHistoryId, data }: { clinicalHistoryId: number; data: any }) =>
+        mutationFn: ({ clinicalHistoryId, data }: { clinicalHistoryId: number; data: CreateTreatmentDto }) =>
             clinicalHistoryService.createTreatment(clinicalHistoryId, data),
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: clinicalHistoryKeys.treatments(variables.clinicalHistoryId) });
-            toast.success('Tratamiento creado exitosamente');
+            const msg = variables.data.kind === 'CONSULTATION'
+                ? 'Consulta creada exitosamente'
+                : 'Tratamiento creado exitosamente';
+            toast.success(msg);
         },
-        onError: () => {
-            toast.error('Error al crear tratamiento');
+        onError: (error: any) => {
+            toast.error(error?.response?.data?.message || 'Error al crear el registro');
         },
     });
 };

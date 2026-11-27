@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-    Clock, Stethoscope, CalendarPlus, Image, CreditCard, ListChecks, PlayCircle, CheckCircle2, AlertCircle, ChevronRight, Lock
+    Clock, Stethoscope, CalendarPlus, Image, CreditCard, ListChecks,
+    PlayCircle, CheckCircle2, AlertCircle, ChevronRight, Lock,
+    UserCheck, Wallet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -32,8 +34,6 @@ export function TreatmentSessionsPage() {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('sessions');
 
-    usePageHeader('Tratamiento', 'Registro completo del tratamiento y sesiones.');
-
     const {
         treatment, sessions, appointments, paymentStatus, images, patient,
         isLoading, sessionsLoading, appointmentsLoading, paymentsLoading, imagesLoading,
@@ -60,8 +60,26 @@ export function TreatmentSessionsPage() {
         sessionsDisabled, appointmentsDisabled, imagesDisabled, paymentsDisabled, imagesDisabledReason,
         finalAmountValue, amountPaidValue, remainingBalanceValue,
 
-        reloadSessions, reloadAppointments, reloadPayments
+        reloadSessions, reloadAppointments, reloadPayments,
     } = useTreatmentSessions(treatmentId, patientId);
+
+    // bandera de consulta
+    const isConsultation = treatment?.kind === 'CONSULTATION';
+
+    // header dinámico
+    usePageHeader(
+        isConsultation ? 'Consulta' : 'Tratamiento',
+        isConsultation
+            ? 'Registro completo de la consulta realizada.'
+            : 'Registro completo del tratamiento y sesiones.'
+    );
+
+    // para consultas no existe pestaña de sesiones → ir a pagos
+    useEffect(() => {
+        if (isConsultation && activeTab === 'sessions') {
+            setActiveTab('payments');
+        }
+    }, [isConsultation]);
 
     if (isLoading) {
         return (
@@ -79,7 +97,7 @@ export function TreatmentSessionsPage() {
 
     return (
         <div className="space-y-3 md:space-y-6">
-            {/* HEADER Y BANNERS (Igual que antes) */}
+            {/* HEADER */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="p-3 md:p-6">
                     <div className="flex flex-col md:flex-row gap-3 md:gap-6">
@@ -142,10 +160,20 @@ export function TreatmentSessionsPage() {
                                     <Stethoscope className="h-4 w-4 text-gray-400 shrink-0" />
                                     <span className="text-gray-600 truncate">Tipo: {typeLabels[treatment.type] || treatment.type}</span>
                                 </div>
-                                <div className="flex items-center justify-center md:justify-start gap-2 text-sm min-w-0">
-                                    <Clock className="h-4 w-4 text-gray-400 shrink-0" />
-                                    <span className="text-gray-600 truncate">{treatment.estimatedSessions} sesiones</span>
-                                </div>
+
+                                {/* ⬇️ CAMBIO: consulta vs tratamiento */}
+                                {isConsultation ? (
+                                    <div className="flex items-center justify-center md:justify-start gap-2 text-sm min-w-0">
+                                        <UserCheck className="h-4 w-4 text-gray-400 shrink-0" />
+                                        <span className="text-gray-600 truncate">Consulta única</span>
+                                    </div>
+                                ) : (
+                                    <div className="flex items-center justify-center md:justify-start gap-2 text-sm min-w-0">
+                                        <Clock className="h-4 w-4 text-gray-400 shrink-0" />
+                                        <span className="text-gray-600 truncate">{treatment.estimatedSessions} sesiones</span>
+                                    </div>
+                                )}
+
                                 <div className="flex items-center justify-center md:justify-start gap-2 text-sm">
                                     <Badge className={statusColors[treatment.status]}>
                                         {statusLabels[treatment.status]}
@@ -157,7 +185,11 @@ export function TreatmentSessionsPage() {
                                 <div className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 text-sm text-center sm:text-left">
                                     <span className="font-medium text-gray-700 shrink-0">Descripción:</span>
                                     <span className="text-gray-600">
-                                        {treatment.description || 'No se ha registrado una descripción para este tratamiento'}
+                                        {treatment.description || (
+                                            isConsultation
+                                                ? 'No se ha registrado una descripción para esta consulta'
+                                                : 'No se ha registrado una descripción para este tratamiento'
+                                        )}
                                     </span>
                                 </div>
                             </div>
@@ -166,7 +198,53 @@ export function TreatmentSessionsPage() {
                 </div>
             </div>
 
-            {isPlanned && (
+            {/* BANNERS — CONSULTA */}
+            {isConsultation && isCompleted && (
+                <div className="bg-green-50 border border-green-200 rounded-xl p-3 md:p-4 flex items-start gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
+                    <div className="flex-1">
+                        <p className="text-sm font-medium text-green-800">Consulta completada</p>
+                        <p className="text-sm text-green-700 mt-0.5">
+                            La visita quedó registrada exitosamente. Todavía podés subir imágenes y registrar pagos pendientes.
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            {isConsultation && isCancelled && (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-3 md:p-4 flex items-start gap-3">
+                    <Lock className="h-5 w-5 text-red-600 mt-0.5 shrink-0" />
+                    <div className="flex-1">
+                        <p className="text-sm font-medium text-red-800">Consulta cancelada</p>
+                        <p className="text-sm text-red-700 mt-0.5">
+                            Si queda saldo pendiente, todavía podés registrarlo en la pestaña de pagos.
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            {isConsultation && isPlanned && remainingBalanceValue > 0 && (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 md:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 sm:mt-0 shrink-0" />
+                    <div className="flex-1">
+                        <p className="text-sm font-medium text-amber-800">Consulta registrada con saldo pendiente</p>
+                        <p className="text-sm text-amber-700 mt-0.5">
+                            Quedan Bs {remainingBalanceValue.toFixed(2)} por cobrar. Podés registrar el pago desde la pestaña de pagos.
+                        </p>
+                    </div>
+                    <Button
+                        onClick={() => setShowPaymentModal(true)}
+                        size="sm"
+                        className="gap-2 bg-amber-600 hover:bg-amber-700 shrink-0 w-full sm:w-auto rounded-lg"
+                    >
+                        <Wallet className="h-4 w-4" />
+                        Registrar pago
+                    </Button>
+                </div>
+            )}
+
+            {/* BANNERS — TRATAMIENTO (solo si no es consulta) */}
+            {!isConsultation && isPlanned && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 md:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
                     <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 sm:mt-0 shrink-0" />
                     <div className="flex-1">
@@ -188,7 +266,7 @@ export function TreatmentSessionsPage() {
                 </div>
             )}
 
-            {isInProgress && (
+            {!isConsultation && isInProgress && (
                 <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 md:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
                     <Clock className="h-5 w-5 text-blue-600 mt-0.5 sm:mt-0 shrink-0" />
                     <div className="flex-1">
@@ -210,7 +288,7 @@ export function TreatmentSessionsPage() {
                 </div>
             )}
 
-            {isFinished && (
+            {!isConsultation && isFinished && (
                 <div className={`rounded-xl p-3 md:p-4 flex items-start gap-3 border ${isCompleted ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
                     <Lock className={`h-5 w-5 mt-0.5 shrink-0 ${isCompleted ? 'text-green-600' : 'text-red-600'}`} />
                     <div className="flex-1">
@@ -226,36 +304,46 @@ export function TreatmentSessionsPage() {
                 </div>
             )}
 
+            {/* TABS */}
             <div className="w-full">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex flex-col">
-                    <TabsList className="w-full max-w-2xl mx-auto grid grid-cols-4 h-auto p-1 gap-1 bg-gray-100/80 rounded-xl">
-                        <TabsTrigger
-                            value="sessions"
-                            className={cn(
-                                "flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2",
-                                "py-2 sm:py-2.5 px-1 sm:px-3 rounded-lg",
-                                "text-[10px] sm:text-sm font-medium",
-                                "transition-all duration-200",
-                                "data-[state=active]:bg-white data-[state=active]:text-primary-700",
-                                "data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary-100"
-                            )}
-                        >
-                            <ListChecks className="h-4 w-4 sm:h-4 sm:w-4 shrink-0" />
-                            <span className="leading-tight text-center">Sesiones</span>
-                            <Badge variant="secondary" className="text-[9px] sm:text-xs h-4 sm:h-5 px-1 min-w-[16px] sm:min-w-[20px] justify-center shrink-0 mt-0.5 sm:mt-0">
-                                {sessions.length}
-                            </Badge>
-                        </TabsTrigger>
+                    <TabsList
+                        className={cn(
+                            'w-full max-w-2xl mx-auto grid h-auto p-1 gap-1 bg-gray-100/80 rounded-xl',
+                            // ⬇️ CAMBIO: 3 tabs para consultas, 4 para tratamientos
+                            isConsultation ? 'grid-cols-3' : 'grid-cols-4'
+                        )}
+                    >
+                        {/* ⬇️ CAMBIO: ocultar pestaña Sesiones para consultas */}
+                        {!isConsultation && (
+                            <TabsTrigger
+                                value="sessions"
+                                className={cn(
+                                    'flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2',
+                                    'py-2 sm:py-2.5 px-1 sm:px-3 rounded-lg',
+                                    'text-[10px] sm:text-sm font-medium',
+                                    'transition-all duration-200',
+                                    'data-[state=active]:bg-white data-[state=active]:text-primary-700',
+                                    'data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary-100'
+                                )}
+                            >
+                                <ListChecks className="h-4 w-4 sm:h-4 sm:w-4 shrink-0" />
+                                <span className="leading-tight text-center">Sesiones</span>
+                                <Badge variant="secondary" className="text-[9px] sm:text-xs h-4 sm:h-5 px-1 min-w-[16px] sm:min-w-[20px] justify-center shrink-0 mt-0.5 sm:mt-0">
+                                    {sessions.length}
+                                </Badge>
+                            </TabsTrigger>
+                        )}
 
                         <TabsTrigger
                             value="appointments"
                             className={cn(
-                                "flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2",
-                                "py-2 sm:py-2.5 px-1 sm:px-3 rounded-lg",
-                                "text-[10px] sm:text-sm font-medium",
-                                "transition-all duration-200",
-                                "data-[state=active]:bg-white data-[state=active]:text-primary-700",
-                                "data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary-100"
+                                'flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2',
+                                'py-2 sm:py-2.5 px-1 sm:px-3 rounded-lg',
+                                'text-[10px] sm:text-sm font-medium',
+                                'transition-all duration-200',
+                                'data-[state=active]:bg-white data-[state=active]:text-primary-700',
+                                'data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary-100'
                             )}
                         >
                             <CalendarPlus className="h-4 w-4 shrink-0" />
@@ -268,12 +356,12 @@ export function TreatmentSessionsPage() {
                         <TabsTrigger
                             value="images"
                             className={cn(
-                                "flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2",
-                                "py-2 sm:py-2.5 px-1 sm:px-3 rounded-lg",
-                                "text-[10px] sm:text-sm font-medium",
-                                "transition-all duration-200",
-                                "data-[state=active]:bg-white data-[state=active]:text-primary-700",
-                                "data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary-100"
+                                'flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2',
+                                'py-2 sm:py-2.5 px-1 sm:px-3 rounded-lg',
+                                'text-[10px] sm:text-sm font-medium',
+                                'transition-all duration-200',
+                                'data-[state=active]:bg-white data-[state=active]:text-primary-700',
+                                'data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary-100'
                             )}
                         >
                             <Image className="h-4 w-4 shrink-0" />
@@ -286,12 +374,12 @@ export function TreatmentSessionsPage() {
                         <TabsTrigger
                             value="payments"
                             className={cn(
-                                "flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2",
-                                "py-2 sm:py-2.5 px-1 sm:px-3 rounded-lg",
-                                "text-[10px] sm:text-sm font-medium",
-                                "transition-all duration-200",
-                                "data-[state=active]:bg-white data-[state=active]:text-primary-700",
-                                "data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary-100"
+                                'flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2',
+                                'py-2 sm:py-2.5 px-1 sm:px-3 rounded-lg',
+                                'text-[10px] sm:text-sm font-medium',
+                                'transition-all duration-200',
+                                'data-[state=active]:bg-white data-[state=active]:text-primary-700',
+                                'data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary-100'
                             )}
                         >
                             <CreditCard className="h-4 w-4 shrink-0" />
@@ -302,19 +390,22 @@ export function TreatmentSessionsPage() {
                         </TabsTrigger>
                     </TabsList>
 
-                    <TabsContent value="sessions" className="mt-4 md:mt-6 w-full">
-                        <TreatmentSessionsTab
-                            treatment={treatment}
-                            sessions={sessions}
-                            isLoading={sessionsLoading}
-                            onRefresh={reloadSessions}
-                            onOpenCreateSession={() => setShowSessionForm(true)}
-                            onCompleteSession={handleCompleteSession}
-                            onNoShowSession={handleNoShowSession}
-                            isFinished={isFinished}
-                            isCompleted={isCompleted}
-                        />
-                    </TabsContent>
+                    {/* TabsContent de sesiones solo si NO es consulta */}
+                    {!isConsultation && (
+                        <TabsContent value="sessions" className="mt-4 md:mt-6 w-full">
+                            <TreatmentSessionsTab
+                                treatment={treatment}
+                                sessions={sessions}
+                                isLoading={sessionsLoading}
+                                onRefresh={reloadSessions}
+                                onOpenCreateSession={() => setShowSessionForm(true)}
+                                onCompleteSession={handleCompleteSession}
+                                onNoShowSession={handleNoShowSession}
+                                isFinished={isFinished}
+                                isCompleted={isCompleted}
+                            />
+                        </TabsContent>
+                    )}
 
                     <TabsContent value="appointments" className="mt-4 md:mt-6 w-full">
                         <TreatmentAppointmentsTab
@@ -361,13 +452,16 @@ export function TreatmentSessionsPage() {
                 </Tabs>
             </div>
 
-            <SessionForm
-                open={showSessionForm}
-                onOpenChange={setShowSessionForm}
-                treatmentId={treatment.id}
-                nextSessionNumber={nextSessionNumber}
-                onSuccess={handleSessionAdded}
-            />
+            {/* SessionForm solo para tratamientos */}
+            {!isConsultation && (
+                <SessionForm
+                    open={showSessionForm}
+                    onOpenChange={setShowSessionForm}
+                    treatmentId={treatment.id}
+                    nextSessionNumber={nextSessionNumber}
+                    onSuccess={handleSessionAdded}
+                />
+            )}
 
             <UploadImageModal
                 open={showUploadModal}
@@ -449,13 +543,16 @@ export function TreatmentSessionsPage() {
                 appointment={selectedAppointment}
             />
 
+            {/* FAB deshabilita sesiones para consultas */}
             <TreatmentMobileFAB
                 activeTab={activeTab}
-                sessionsDisabled={sessionsDisabled}
+                sessionsDisabled={sessionsDisabled || isConsultation}
                 appointmentsDisabled={appointmentsDisabled}
                 imagesDisabled={imagesDisabled}
                 paymentsDisabled={paymentsDisabled}
-                onNewSession={() => setShowSessionForm(true)}
+                onNewSession={() => {
+                    if (!isConsultation) setShowSessionForm(true);
+                }}
                 onNewAppointment={handleOpenCreateAppointment}
                 onNewImage={() => setShowUploadModal(true)}
                 onNewPayment={() => setShowPaymentModal(true)}

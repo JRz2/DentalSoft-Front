@@ -14,6 +14,8 @@ export interface ClinicalHistory {
     };
 }
 
+export type TreatmentKind = 'CONSULTATION' | 'TREATMENT';
+
 export interface Treatment {
     id: number;
     clinicId: number;
@@ -21,6 +23,7 @@ export interface Treatment {
     name: string;
     description?: string;
     type: 'DIAGNOSIS' | 'PREVENTIVE' | 'RESTORATIVE' | 'ENDODONTIC' | 'PERIODONTAL' | 'ORTHODONTIC' | 'SURGICAL' | 'PROSTHETIC' | 'AESTHETIC' | 'MAINTENANCE';
+    kind: TreatmentKind;              
     estimatedSessions: number;
     status: 'PLANNED' | 'IN_PROGRESS' | 'ON_HOLD' | 'COMPLETED' | 'CANCELLED';
     startDate?: string;
@@ -56,22 +59,33 @@ export interface TreatmentSession {
     procedures?: any;
     appointmentId?: number | null;
     sessionDate?: string;
-    status?: 'PENDING' | 'COMPLETED' |'NO_SHOW' | 'CANCELLED';
+    status?: 'PENDING' | 'COMPLETED' | 'NO_SHOW' | 'CANCELLED';
     isCompleted?: boolean;
     completedAt?: string;
     createdAt?: string;
     updatedAt?: string;
 }
 
+export interface FirstSessionDto {
+    description: string;
+    notes?: string;
+    procedures?: any;
+    sessionDate?: string;
+    appointmentId?: number;
+}
+
 export interface CreateTreatmentDto {
+    kind: TreatmentKind;               
     name: string;
     description?: string;
     type: Treatment['type'];
     estimatedSessions: number;
     totalCost?: number;
+    discount?: number;
     paymentAmount?: number;
     paymentMethod?: string;
     paymentReference?: string;
+    firstSession?: FirstSessionDto;
 }
 
 export interface CreateTreatmentSessionDto {

@@ -396,7 +396,7 @@ export function ClinicalHistoryPage() {
                     </div>
                 </div>
             </Card>
-            
+
             <PatientAppointmentsCard patientId={patientId} />
 
             <Card className="overflow-visible">
@@ -517,6 +517,7 @@ export function ClinicalHistoryPage() {
                     open={showTreatmentForm}
                     onOpenChange={setShowTreatmentForm}
                     clinicalHistoryId={clinicalHistory.id}
+                    patientName={patient.fullName}
                     onSuccess={() => {
                         setShowTreatmentForm(false);
                         refetchTreatments();
